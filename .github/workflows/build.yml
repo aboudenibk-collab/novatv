@@ -1,6 +1,9 @@
-# Construit automatiquement l'APK Android TV et le paquet LG webOS à chaque envoi sur GitHub.
+# Construit automatiquement l'APK Android TV et le paquet LG webOS à chaque envoi sur GitHub,
+# puis les publie dans l'onglet « Releases » du dépôt.
 name: Construire NovaTV
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,9 +16,18 @@ jobs:
       - run: npm ci
       - run: sh build.sh
       - run: cd android && ./gradlew assembleDebug
+      - name: Renommer les fichiers
+        run: |
+          mkdir -p sortie
+          cp android/app/build/outputs/apk/debug/app-debug.apk sortie/NovaTV-AndroidTV.apk
+          cp dist/*.ipk sortie/NovaTV-LG-webOS.ipk
       - uses: actions/upload-artifact@v4
+        with: { name: NovaTV, path: sortie/* }
+      - name: Publier dans Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
-          name: NovaTV
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            dist/*.ipk
+          tag_name: build-${{ github.run_number }}
+          name: NovaTV (construction ${{ github.run_number }})
+          body: "APK pour Android TV / Google TV et paquet .ipk pour TV LG webOS. Lecteur IPTV sans contenu."
+          files: sortie/*
