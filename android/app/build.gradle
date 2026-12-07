@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.novatv.player'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.novatv.player'
+        minSdk 24          // Android 7.0 et plus (quasi toutes les TV Android / Google TV)
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    // Pour la vente : créez votre propre clé (voir LISEZMOI) et remplissez ces valeurs.
+    signingConfigs {
+        release {
+            if (project.hasProperty('NOVA_STORE_FILE')) {
+                storeFile file(NOVA_STORE_FILE); storePassword NOVA_STORE_PASSWORD
+                keyAlias NOVA_KEY_ALIAS; keyPassword NOVA_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (project.hasProperty('NOVA_STORE_FILE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

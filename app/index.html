@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaTV</title>
+<link rel="stylesheet" href="app.css">
+<script src="hls.min.js"></script>
+</head>
+<body>
+
+<!-- ===== Connexion ===== -->
+<div id="login">
+  <div class="brand">Nova<span>TV</span></div>
+  <p class="sub">Connectez votre abonnement IPTV</p>
+  <div class="seg"><button id="segX" class="active">Xtream Codes</button><button id="segM">Playlist M3U</button></div>
+  <form id="formX">
+    <input id="xName" placeholder="Nom du profil (ex. Salon)">
+    <input id="xServer" placeholder="URL du serveur (ex. http://exemple.com:8080)" required>
+    <input id="xUser" placeholder="Nom d'utilisateur" required autocomplete="username">
+    <input id="xPass" type="password" placeholder="Mot de passe" required autocomplete="current-password">
+    <button class="primary">Se connecter</button>
+  </form>
+  <form id="formM" class="hidden">
+    <input id="mUrl" placeholder="URL de la playlist M3U / M3U8">
+    <button class="primary">Charger l'URL</button>
+    <button type="button" id="mPick">Ou choisir un fichier .m3u…</button>
+    <input type="file" id="mFile" accept=".m3u,.m3u8" hidden>
+  </form>
+  <div class="err" id="loginErr"></div>
+  <div id="profiles"></div>
+  <p class="hint">Utilisez les identifiants fournis par votre fournisseur IPTV. Ils restent enregistrés uniquement sur cet appareil.</p>
+</div>
+
+<!-- ===== Barre du haut ===== -->
+<header id="top" class="hidden">
+  <div class="brand nav" tabindex="0" id="goHome">Nova<span>TV</span></div>
+  <button id="back" class="hidden">← Accueil</button>
+  <div class="spacer"></div>
+  <span class="acct" id="acct"></span>
+  <button id="logout">Changer de profil</button>
+</header>
+
+<!-- ===== Accueil ===== -->
+<div id="home" class="hidden">
+  <div class="tiles">
+    <div class="tile t-live nav" tabindex="0" data-sec="live"><div class="ico">📡</div><h2>TV en direct</h2><small id="cLive"></small></div>
+    <div class="tile t-vod nav" tabindex="0" data-sec="vod"><div class="ico">🎬</div><h2>Films</h2><small id="cVod"></small></div>
+    <div class="tile t-series nav" tabindex="0" data-sec="series"><div class="ico">🍿</div><h2>Séries</h2><small id="cSeries"></small></div>
+    <div class="tile t-fav nav" tabindex="0" data-sec="fav"><div class="ico">★</div><h2>Favoris</h2><small id="cFav"></small></div>
+  </div>
+  <div class="info" id="accInfo"></div>
+  <p class="hint tvonly">Télécommande : flèches pour naviguer, OK pour choisir, Retour pour revenir. En plein écran, CH +/− change de chaîne.</p>
+</div>
+
+<!-- ===== Navigateur ===== -->
+<div id="browser" class="hidden">
+  <div id="cats"></div>
+  <div id="items">
+    <div class="toolbar"><input id="search" placeholder="Rechercher…"></div>
+    <div id="grid"></div>
+  </div>
+  <div id="side">
+    <div id="player"><video id="video" playsinline></video><div id="osd"></div></div>
+    <div id="now">Sélectionnez un contenu</div>
+    <div id="status"></div>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
