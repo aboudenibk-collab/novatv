@@ -7,6 +7,7 @@ Le même code (dossier `app/`) sert pour les trois versions :
 | Version | Fichier produit | Appareils |
 |---|---|---|
 | Web | `dist/web/` | Navigateur PC, Mac, tablette |
+| Windows | `NovaTV-Windows-Setup.exe` (dans Releases) | PC Windows 10 et 11, sans blocage des fournisseurs IPTV |
 | LG webOS | `dist/com.novatv.player_1.0.0_all.ipk` | TV LG OLED et LCD de 2020 et après (webOS 5 ou plus récent) |
 | Android TV | APK construit depuis `android/` | Android TV et Google TV, Android 7 ou plus (Sony, Philips, TCL, Hisense, Xiaomi Mi Box, Chromecast avec Google TV, Nvidia Shield…) |
 
@@ -57,5 +58,6 @@ Le mode développeur reste actif 50 heures ; on le prolonge depuis l'app Develop
 ## Organisation du code
 - `app/` : l'application (HTML, CSS, JavaScript). C'est ici qu'on fait les modifications.
 - `webos/appinfo.json` : description de l'app pour LG.
+- `desktop/` : l'application Windows (Electron). F11 pour le plein écran.
 - `android/` : l'enveloppe Android TV (WebView plein écran, touches de la télécommande, bannière du lanceur TV).
 - `build.sh` : construit toutes les versions.

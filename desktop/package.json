@@ -1,0 +1,25 @@
+{
+  "name": "novatv-desktop",
+  "productName": "NovaTV",
+  "version": "1.0.0",
+  "description": "Lecteur IPTV NovaTV",
+  "author": "NovaTV",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "com.novatv.player",
+    "productName": "NovaTV",
+    "files": ["main.js", "icon.png", "www/**"],
+    "icon": "icon.png",
+    "win": { "target": "nsis", "artifactName": "NovaTV-Windows-Setup.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "NovaTV" }
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}

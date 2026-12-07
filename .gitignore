@@ -7,3 +7,5 @@ android/local.properties
 android/app/src/main/assets/www/
 *.jks
 *.keystore
+desktop/www/
+desktop/dist/
