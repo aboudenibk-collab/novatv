@@ -1,13 +1,13 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.novatv.player'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.novatv.player'
         minSdk 24          // Android 7.0 et plus (quasi toutes les TV Android / Google TV)
-        targetSdk 35
-        versionCode 1
-        versionName '1.0.0'
+        targetSdk 36        // exigé par Google Play depuis août 2026
+        versionCode project.hasProperty('VERSION_CODE') ? VERSION_CODE.toInteger() : 1
+        versionName project.hasProperty('VERSION_NAME') ? VERSION_NAME : '1.0.0'
     }
     // Pour la vente : créez votre propre clé (voir LISEZMOI) et remplissez ces valeurs.
     signingConfigs {

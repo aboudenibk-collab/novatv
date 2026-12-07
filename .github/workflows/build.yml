@@ -1,5 +1,9 @@
-# Construit automatiquement l'APK Android TV et le paquet LG webOS à chaque envoi sur GitHub,
-# puis les publie dans l'onglet « Releases » du dépôt.
+# Construit automatiquement NovaTV à chaque envoi sur GitHub, puis publie les fichiers dans « Releases » :
+#  - NovaTV-LG-webOS.ipk          : paquet pour TV LG
+#  - NovaTV-AndroidTV.apk         : APK signé (installation directe sur TV Android)
+#  - NovaTV-GooglePlay.aab        : fichier à envoyer dans la Google Play Console
+# La signature utilise deux secrets du dépôt : NOVA_KEYSTORE_B64 et NOVA_KEY_PASSWORD.
+# Sans ces secrets, seul un APK de test (non signé pour la vente) est produit.
 name: Construire NovaTV
 on: [push, workflow_dispatch]
 permissions:
@@ -7,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.NOVA_KEYSTORE_B64 }}
+      KS_PW: ${{ secrets.NOVA_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,12 +22,24 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: sh build.sh
-      - run: cd android && ./gradlew assembleDebug
-      - name: Renommer les fichiers
+      - name: Construire l'application Android
         run: |
           mkdir -p sortie
-          cp android/app/build/outputs/apk/debug/app-debug.apk sortie/NovaTV-AndroidTV.apk
           cp dist/*.ipk sortie/NovaTV-LG-webOS.ipk
+          cd android
+          V="-PVERSION_CODE=${{ github.run_number }} -PVERSION_NAME=1.0.${{ github.run_number }}"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/novatv-upload.jks"
+            S="-PNOVA_STORE_FILE=$RUNNER_TEMP/novatv-upload.jks -PNOVA_STORE_PASSWORD=$KS_PW -PNOVA_KEY_ALIAS=novatv -PNOVA_KEY_PASSWORD=$KS_PW"
+            ./gradlew $V $S assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../sortie/NovaTV-AndroidTV.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../sortie/NovaTV-GooglePlay.aab
+            rm -f "$RUNNER_TEMP/novatv-upload.jks"
+          else
+            echo "::warning::Secrets de signature absents : APK de test uniquement."
+            ./gradlew $V assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../sortie/NovaTV-AndroidTV-test.apk
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: NovaTV, path: sortie/* }
       - name: Publier dans Releases
@@ -28,6 +47,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: NovaTV (construction ${{ github.run_number }})
-          body: "APK pour Android TV / Google TV et paquet .ipk pour TV LG webOS. Lecteur IPTV sans contenu."
+          name: NovaTV 1.0.${{ github.run_number }}
+          body: "Lecteur IPTV sans contenu. APK pour Android TV / Google TV, .aab pour Google Play, .ipk pour TV LG webOS."
           files: sortie/*
