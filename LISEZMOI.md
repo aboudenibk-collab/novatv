@@ -50,9 +50,8 @@ Le mode développeur reste actif 50 heures ; on le prolonge depuis l'app Develop
 - **Comptes développeur :** Google Play Console (25 $ une fois) ; LG Seller Lounge (https://seller.lgappstv.com, inscription en tant qu'entreprise).
 - **Politique de confidentialité :** une page web publique est obligatoire sur les deux stores. Elle doit dire que les identifiants restent sur l'appareil et ne sont envoyés qu'au serveur choisi par l'utilisateur.
 - **Règles des stores :** l'application doit rester un lecteur vide. Pas de chaînes, de playlist ou de fournisseur intégré ou recommandé. Il faut l'écrire clairement dans la description, sinon l'app est refusée ou retirée.
-- **Signature Android :** créez une clé de publication et gardez-la précieusement, car sans elle il est impossible de publier des mises à jour :
-  `keytool -genkey -v -keystore novatv.jks -keyalg RSA -keysize 2048 -validity 10000 -alias novatv`
-  Puis renseignez `NOVA_STORE_FILE`, `NOVA_STORE_PASSWORD`, `NOVA_KEY_ALIAS` et `NOVA_KEY_PASSWORD` dans `~/.gradle/gradle.properties` et lancez `./gradlew bundleRelease` (fichier `.aab` pour Google Play).
+- **Signature Android :** la clé de publication est rangée dans deux secrets GitHub (`NOVA_KEYSTORE_B64`, `NOVA_KEY_PASSWORD`). À chaque envoi, GitHub produit alors `NovaTV-GooglePlay.aab` (à envoyer dans la Google Play Console) et `NovaTV-AndroidTV.apk` signé, dans l'onglet *Releases*. Le numéro de version augmente tout seul. Gardez une sauvegarde de la clé hors de GitHub.
+- **Android 16 :** l'app cible l'API 36, comme Google Play l'exige depuis le 31 août 2026.
 - **Images pour les stores :** `assets/` contient une icône et une bannière provisoires (`banner_store.png` en 1280×720), à remplacer par votre logo définitif.
 
 ## Organisation du code
